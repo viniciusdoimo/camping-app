@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lista de Camping</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F5F4F0;--surface:#FFF;--surface2:#F0EFEB;--border:#E2E0DA;--border2:#D0CEC7;--text:#1A1916;--text2:#6B6860;--text3:#A8A69F;--accent:#1A1916;--accent-fg:#FFF;--green:#1D7A4F;--green-bg:#E8F5EE;--green-border:#c3e6d3;--red:#9B1C1C;--red-bg:#FEF2F2;--red-border:#FECACA;--orange:#854F0B;--orange-bg:#FAF2E5;--orange-border:#F0D68C;--orange-strong:#BA7517;--blue:#1F5FA8;--blue-bg:#EAF2FB;--blue-border:#C5DBF2;--radius:10px;--radius-sm:6px;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:16px;color-scheme:light;}
+  .header{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
+  .header-top{display:flex;align-items:center;gap:8px;padding:12px 16px 10px;}
+  .htitle{flex:1;min-width:0;}
+  .header-title{font-size:19px;font-weight:600;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .header-sub{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:1px;}
+  .hbtns{display:flex;gap:5px;flex-shrink:0;}
+  .btn-back{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:20px;line-height:1;color:var(--text2);cursor:pointer;padding:3px 11px;flex-shrink:0;}
+  .btn-back:active{opacity:.6;}
+  .btn-pular{padding:6px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+  .btn-pular:active{opacity:.7;}
+  .steps{display:flex;gap:4px;padding:0 16px 10px;}
+  .step{flex:1;display:flex;align-items:center;gap:5px;font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);min-width:0;}
+  .step .step-dot{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;}
+  .step .step-lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .step.atual{color:var(--text);font-weight:600;}
+  .step.atual .step-dot{border-color:var(--accent);background:var(--accent);color:var(--accent-fg);}
+  .step.feito .step-dot{border-color:var(--green);background:var(--green);color:#FFF;}
+  .step.feito{color:var(--green);}
+  .progress-wrap{padding:0 20px 12px;}
+  .progress-bar{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;border:1px solid var(--border);}
+  .progress-fill{height:100%;background:var(--green);transition:width .25s;}
+  .progress-text{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:5px;text-align:right;}
+  .search-wrap{padding:0 16px 12px;display:flex;gap:8px;align-items:center;}
+  .search-input{flex:1;padding:10px 14px;font-size:16px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);outline:none;font-family:'DM Sans',sans-serif;}
+  .search-input::placeholder{color:var(--text3);}
+  .search-box{position:relative;flex:1;display:flex;}
+  .search-box .search-input{padding-right:46px;}
+  .search-add{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:8px;border:none;background:var(--accent);color:#FFF;font-size:22px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;padding:0;}
+  .search-add.show{display:flex;}
+  .search-add:active{opacity:.7;}
+  .filtro-chip{padding:7px 12px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);border-radius:99px;font-size:12px;font-family:'DM Mono',monospace;cursor:pointer;white-space:nowrap;}
+  .filtro-chip.on{background:var(--blue-bg);border-color:var(--blue-border);color:var(--blue);font-weight:600;}
+  .content{padding:14px 16px 130px;}
+  .vista-toggle{display:flex;margin-bottom:14px;border:1px solid var(--border2);border-radius:99px;overflow:hidden;background:var(--surface2);}
+  .vt-btn{flex:1;padding:9px 10px;border:none;background:transparent;color:var(--text2);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;}
+  .vt-btn.on{background:var(--accent);color:var(--accent-fg);font-weight:600;}
+  .cat-block{margin-bottom:18px;}
+  .cat-label{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text2);font-family:'DM Mono',monospace;padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .cat-label .cat-titulo{cursor:pointer;user-select:none;flex:1;display:flex;align-items:center;gap:6px;}
+  .cat-acoes{display:flex;gap:5px;flex-shrink:0;}
+  .cat-mini{font-size:10px;padding:3px 8px;border:1px solid var(--border2);background:transparent;color:var(--text2);border-radius:4px;font-family:'DM Mono',monospace;cursor:pointer;}
+  .cat-mini:active{opacity:.6;}
+  .cat-count{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;}
+  .cat-chevron{font-size:9px;transition:transform .2s;display:inline-block;}
+  .cat-chevron.collapsed{transform:rotate(-90deg);}
+  .item{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:var(--radius-sm);cursor:pointer;user-select:none;border:1px solid var(--border);background:var(--surface);margin-bottom:4px;}
+  .item.off{background:var(--red-bg);border-color:var(--red-border);}
+  .item.feito{background:var(--green-bg);border-color:var(--green-border);}
+  .item-check{width:22px;height:22px;border:1.5px solid var(--border2);border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:transparent;}
+  .item.on .item-check{background:var(--accent);border-color:var(--accent);color:#FFF;}
+  .item.feito .item-check{background:var(--green);border-color:var(--green);color:#FFF;}
+  .item.off .item-check{border-color:var(--red-border);}
+  .item.esc-item.on .item-check{background:var(--green);border-color:var(--green);color:#FFF;}
+  .item.esc-item.on{background:var(--green-bg);border-color:var(--green-border);}
+  .item-name{flex:1;font-size:16px;line-height:1.3;display:flex;flex-direction:column;gap:3px;}
+  .item.off .item-name>span:first-child{color:var(--red);text-decoration:line-through;}
+  .item.feito .item-name>span:first-child{color:var(--text2);}
+  .item-tags{display:flex;gap:5px;align-items:center;flex-wrap:wrap;}
+  .tag{font-size:10px;font-family:'DM Mono',monospace;border-radius:4px;padding:1px 6px;white-space:nowrap;}
+  .tag-qtd{background:var(--border);color:var(--text2);}
+  .tag-casa{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);}
+  .tag-cons{background:var(--orange-bg);color:var(--orange-strong);border:1px solid var(--orange-border);}
+  .tag-caixa{background:var(--surface2);color:var(--text3);}
+  .item-remove{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--red-border);background:var(--red-bg);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--red);font-size:16px;cursor:pointer;}
+  .status-pill{flex-shrink:0;font-size:11px;font-family:'DM Mono',monospace;padding:5px 10px;border-radius:99px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);min-width:70px;text-align:center;}
+  .status-ok{background:var(--green-bg);border-color:var(--green-border);color:var(--green);font-weight:600;}
+  .status-repor{background:var(--red-bg);border-color:var(--red-border);color:var(--red);font-weight:600;}
+  .unit{display:flex;align-items:center;gap:12px;padding:15px 14px;border-radius:var(--radius-sm);cursor:pointer;user-select:none;border:1px solid var(--border);background:var(--surface);margin-bottom:5px;}
+  .unit.feito{background:var(--green-bg);border-color:var(--green-border);}
+  .unit-ic{font-size:24px;flex-shrink:0;}
+  .unit-name{flex:1;font-size:16px;font-weight:500;}
+  .unit-sub{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;}
+  .unit-done{color:var(--green);font-size:18px;flex-shrink:0;}
+  .footer{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:8px 12px 14px;}
+  .footer-info{font-size:11px;color:var(--text3);margin-bottom:5px;font-family:'DM Mono',monospace;text-align:center;}
+  .footer-btns{display:flex;gap:6px;}
+  .btn{flex:1;padding:12px 6px;border-radius:var(--radius-sm);font-size:14px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+  .btn-ghost{background:var(--surface2);border:1px solid var(--border);color:var(--text2);flex:0 0 auto;padding:0 16px;font-size:17px;}
+  .btn-next{flex:0 0 auto;padding:0 22px;font-size:15px;}
+  .footer-btns{align-items:stretch;}
+  .footer .btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;}
+  .add-row{display:flex;align-items:center;gap:10px;padding:14px 12px;border-radius:var(--radius-sm);border:1.5px dashed var(--accent);background:var(--surface);color:var(--text);cursor:pointer;margin-bottom:12px;font-weight:600;}
+  .add-row .plus{font-size:22px;line-height:1;}
+  .modal .m-btns{max-height:60vh;overflow:auto;}
+  .btn-primary{background:var(--accent);color:var(--accent-fg);}
+  .btn-primary:active{transform:scale(.99);}
+  .empty{text-align:center;padding:44px 20px;color:var(--text3);font-size:15px;line-height:1.5;}
+  .aviso{background:var(--orange-bg);border:1px solid var(--orange-border);color:var(--orange);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;margin-bottom:14px;line-height:1.4;}
+  .compras{background:var(--red-bg);border:1px solid var(--red-border);border-radius:var(--radius-sm);padding:10px 12px;margin:0 0 14px;}
+  .compras h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--red);font-family:'DM Mono',monospace;margin-bottom:6px;}
+  .compras ul{margin-left:18px;font-size:14px;color:var(--text);line-height:1.5;}
+  .sec-feitos{margin-top:20px;}
+  .sec-feitos>.cat-label{color:var(--green);border-bottom-color:var(--green-border);border-bottom-style:dashed;}
+  .item.done-row{opacity:.92;}
+  .home-h2{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);font-family:'DM Mono',monospace;margin:22px 0 10px;display:flex;justify-content:space-between;align-items:center;}
+  .home-h2:first-child{margin-top:6px;}
+  .preset{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);cursor:pointer;margin-bottom:8px;}
+  .preset:active{opacity:.8;}
+  .preset .ic{font-size:26px;flex-shrink:0;}
+  .preset .lb{flex:1;}
+  .preset .lb b{font-size:16px;font-weight:600;display:block;}
+  .preset .lb span{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:8px;}
+  .card .c-top{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+  .card .c-tag{font-size:10px;font-family:'DM Mono',monospace;background:var(--green-bg);color:var(--green);padding:2px 8px;border-radius:4px;text-transform:uppercase;}
+  .card .c-nome{font-size:15px;font-weight:600;flex:1;}
+  .card .c-meta{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:10px;}
+  .card .c-btns{display:flex;gap:6px;}
+  .card .c-btn{flex:1;padding:9px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text2);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;}
+  .card .c-btn.c-abrir{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);}
+  .card .c-btn.c-del{flex:0 0 42px;color:var(--red);border-color:var(--red-border);}
+  .continuar{background:var(--green-bg);border:1px solid var(--green-border);border-radius:var(--radius);padding:14px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:12px;}
+  .continuar .ic{font-size:22px;}
+  .continuar b{display:block;font-size:15px;}
+  .continuar span{font-size:12px;color:var(--text2);font-family:'DM Mono',monospace;}
+  .toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:var(--accent);color:#FFF;padding:10px 18px;border-radius:99px;font-size:13px;font-weight:500;z-index:600;opacity:0;transition:opacity .2s;pointer-events:none;}
+  .toast.show{opacity:1;}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;padding:20px;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--surface);border-radius:16px;padding:22px;max-width:360px;width:100%;}
+  .modal h2{font-size:18px;font-weight:600;margin-bottom:8px;}
+  .modal p{font-size:14px;color:var(--text2);margin-bottom:18px;line-height:1.5;}
+  .modal input{width:100%;padding:11px 14px;font-size:15px;border:1px solid var(--border);border-radius:var(--radius);outline:none;font-family:'DM Sans',sans-serif;margin-bottom:14px;}
+  .modal .m-btns{display:flex;flex-direction:column;gap:10px;}
+  .modal button{padding:13px 16px;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--surface);cursor:pointer;font-size:15px;font-weight:500;font-family:'DM Sans',sans-serif;color:var(--text);}
+  .modal button.m-primary{border-color:var(--accent);background:var(--accent);color:var(--accent-fg);}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="tela-home">
+  <div class="header"><div class="header-top"><div class="htitle"><div class="header-title">🏕️ Camping</div><div class="header-sub">suas viagens</div></div></div></div>
+  <div class="content" id="c-home"></div>
+</div>
+
+<!-- INBOX -->
+<div id="tela-inbox" style="display:none;">
+  <div class="header"><div class="header-top">
+    <button class="btn-back" onclick="ir('home')">‹</button>
+    <div class="htitle"><div class="header-title">📥 Inbox</div><div class="header-sub">comprar / adicionar nas próximas</div></div>
+  </div>
+  <div class="search-wrap"><input class="search-input" id="inbox-in" placeholder="Adicionar item..." onkeydown="if(event.key==='Enter')addInbox()"><button class="filtro-chip" onclick="addInbox()">+ add</button></div>
+  </div>
+  <div class="content" id="c-inbox"></div>
+</div>
+
+<!-- ESCOLHER -->
+<div id="tela-escolher" style="display:none;"><div class="header"><div class="header-top"><div class="htitle"><div class="header-title">Lista</div><div class="header-sub">o que sempre vai</div></div><div class="hbtns"><button class="btn-pular" onclick="resetar()" title="Recomeçar">↺</button><button class="btn-pular" onclick="toggleTodosTela('escolher')" title="Marcar/limpar tudo">☑</button><button class="btn-pular" onclick="toggleColAll('escolher')" title="Retrair/expandir tudo">⊟</button><button class="btn-pular" onclick="voltarHome()" title="Home">🏠</button></div></div><div class="steps"><div class="step atual"><span class="step-dot">1</span><span class="step-lb">Lista</span></div><div class="step"><span class="step-dot">2</span><span class="step-lb">Às vezes</span></div><div class="step"><span class="step-dot">3</span><span class="step-lb">Conferir</span></div><div class="step"><span class="step-dot">4</span><span class="step-lb">Separar</span></div><div class="step"><span class="step-dot">5</span><span class="step-lb">Carro</span></div></div><div class="search-wrap"><div class="search-box"><input class="search-input" id="busca-escolher" placeholder="🔍 Buscar ou adicionar..." oninput="onBusca(this)" autocomplete="off"><button class="search-add" id="add-escolher" onclick="addCustomItem()" title="Adicionar">+</button></div></div></div>
+  <div class="content" id="c-escolher"></div>
+  <div class="footer"><div class="footer-info" id="i-escolher"></div><div class="footer-btns">
+    <button class="btn btn-ghost" onclick="voltarEtapa()" title="Voltar">← voltar</button>
+    <button class="btn btn-ghost" onclick="salvar()" title="Salvar na home">💾</button>
+    <div style="flex:1"></div>
+    <button class="btn btn-primary btn-next" onclick="ir('extras')">Continuar →</button>
+  </div></div>
+</div>
+
+<!-- EXTRAS (Levo às vezes?) -->
+<div id="tela-extras" style="display:none;"><div class="header"><div class="header-top"><div class="htitle"><div class="header-title">🔁 Levo às vezes?</div><div class="header-sub">marque os extras de hoje</div></div><div class="hbtns"><button class="btn-pular" onclick="toggleTodosTela('extras')" title="Marcar/limpar tudo">☑</button><button class="btn-pular" onclick="toggleColAll('extras')" title="Retrair/expandir tudo">⊟</button><button class="btn-pular" onclick="voltarHome()" title="Home">🏠</button></div></div><div class="steps"><div class="step feito"><span class="step-dot">✓</span><span class="step-lb">Lista</span></div><div class="step atual"><span class="step-dot">2</span><span class="step-lb">Às vezes</span></div><div class="step"><span class="step-dot">3</span><span class="step-lb">Conferir</span></div><div class="step"><span class="step-dot">4</span><span class="step-lb">Separar</span></div><div class="step"><span class="step-dot">5</span><span class="step-lb">Carro</span></div></div><div class="search-wrap"><input class="search-input" id="busca-extras" placeholder="🔍 Buscar item..." oninput="onBusca(this)" autocomplete="off"></div></div>
+  <div class="content" id="c-extras"></div>
+  <div class="footer"><div class="footer-info" id="i-extras"></div><div class="footer-btns">
+    <button class="btn btn-ghost" onclick="voltarEtapa()" title="Voltar">← voltar</button>
+    <button class="btn btn-ghost" onclick="salvar()" title="Salvar na home">💾</button>
+    <div style="flex:1"></div>
+    <button class="btn btn-primary btn-next" onclick="ir('conferir')">Conferir →</button>
+  </div></div>
+</div>
+
+<!-- CONFERIR -->
+<div id="tela-conferir" style="display:none;"><div class="header"><div class="header-top"><div class="htitle"><div class="header-title">Conferir &amp; abastecer</div><div class="header-sub">tempero, gás, consumíveis</div></div><div class="hbtns"><button class="btn-pular" onclick="toggleTodosTela('conferir')" title="Marcar/limpar tudo">☑</button><button class="btn-pular" onclick="toggleColAll('conferir')" title="Retrair/expandir tudo">⊟</button><button class="btn-pular" onclick="voltarHome()" title="Home">🏠</button></div></div><div class="steps"><div class="step feito"><span class="step-dot">✓</span><span class="step-lb">Lista</span></div><div class="step feito"><span class="step-dot">✓</span><span class="step-lb">Às vezes</span></div><div class="step atual"><span class="step-dot">3</span><span class="step-lb">Conferir</span></div><div class="step"><span class="step-dot">4</span><span class="step-lb">Separar</span></div><div class="step"><span class="step-dot">5</span><span class="step-lb">Carro</span></div></div><div class="search-wrap"><input class="search-input" id="busca-conferir" placeholder="🔍 Buscar item..." oninput="onBusca(this)" autocomplete="off"></div><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" id="f-conferir"></div></div><div class="progress-text" id="p-conferir"></div></div></div>
+  <div class="content" id="c-conferir"></div>
+  <div class="footer"><div class="footer-info" id="i-conferir"></div><div class="footer-btns">
+    <button class="btn btn-ghost" onclick="voltarEtapa()" title="Voltar">← voltar</button>
+    <button class="btn btn-ghost" onclick="salvar()" title="Salvar na home">💾</button>
+    <div style="flex:1"></div>
+    <button class="btn btn-primary btn-next" onclick="ir('separar')">Separar →</button>
+  </div></div>
+</div>
+
+<!-- SEPARAR -->
+<div id="tela-separar" style="display:none;"><div class="header"><div class="header-top"><div class="htitle"><div class="header-title">Separar</div><div class="header-sub">pega e junta num canto</div></div><div class="hbtns"><button class="btn-pular" onclick="toggleTodosTela('separar')" title="Marcar/limpar tudo">☑</button><button class="btn-pular" onclick="toggleColAll('separar')" title="Retrair/expandir tudo">⊟</button><button class="btn-pular" onclick="voltarHome()" title="Home">🏠</button></div></div><div class="steps"><div class="step feito"><span class="step-dot">✓</span><span class="step-lb">Lista</span></div><div class="step feito"><span class="step-dot">✓</span><span class="step-lb">Às vezes</span></div><div class="step feito"><span class="step-dot">✓</span><span class="step-lb">Conferir</span></div><div class="step atual"><span class="step-dot">4</span><span class="step-lb">Separar</span></div><div class="step"><span class="step-dot">5</span><span class="step-lb">Carro</span></div></div><div class="search-wrap"><input class="search-input" id="busca-separar" placeholder="🔍 Buscar item..." oninput="onBusca(this)" autocomplete="off"></div><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" id="f-separar"></div></div><div class="progress-text" id="p-separar"></div></div></div>
+  <div class="content" id="c-separar"></div>
+  <div class="footer"><div class="footer-info" id="i-separar"></div><div class="footer-btns">
+    <button class="btn btn-ghost" onclick="voltarEtapa()" title="Voltar">← voltar</button>
+    <button class="btn btn-ghost" onclick="salvar()" title="Salvar na home">💾</button>
+    <div style="flex:1"></div>
+    <button class="btn btn-primary btn-next" onclick="irCarroComCheck()">No carro →</button>
+  </div></div>
+</div>
+
+<!-- CARRO -->
+<div id="tela-carro" style="display:none;"><div class="header"><div class="header-top"><div class="htitle"><div class="header-title">No carro</div><div class="header-sub">carregue caixa por caixa</div></div><div class="hbtns"><button class="btn-pular" onclick="toggleTodosTela('carro')" title="Marcar/limpar tudo">☑</button><button class="btn-pular" onclick="toggleColAll('carro')" title="Retrair/expandir tudo">⊟</button><button class="btn-pular" onclick="voltarHome()" title="Home">🏠</button></div></div><div class="steps"><div class="step feito"><span class="step-dot">✓</span><span class="step-lb">Lista</span></div><div class="step feito"><span class="step-dot">✓</span><span class="step-lb">Às vezes</span></div><div class="step feito"><span class="step-dot">✓</span><span class="step-lb">Conferir</span></div><div class="step feito"><span class="step-dot">✓</span><span class="step-lb">Separar</span></div><div class="step atual"><span class="step-dot">5</span><span class="step-lb">Carro</span></div></div><div class="search-wrap"><input class="search-input" id="busca-carro" placeholder="🔍 Buscar item..." oninput="onBusca(this)" autocomplete="off"></div><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" id="f-carro"></div></div><div class="progress-text" id="p-carro"></div></div></div>
+  <div class="content" id="c-carro"></div>
+  <div class="footer"><div class="footer-info" id="i-carro"></div><div class="footer-btns">
+    <button class="btn btn-ghost" onclick="voltarEtapa()" title="Voltar">← voltar</button>
+    <button class="btn btn-ghost" onclick="salvar()" title="Salvar na home">💾</button>
+    <div style="flex:1"></div>
+    <button class="btn btn-primary btn-next" onclick="finalizar()">✓ Finalizar</button>
+  </div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal-overlay" id="modal"><div class="modal"><h2 id="modal-t"></h2><p id="modal-p"></p><input id="modal-in" style="display:none;"><div class="m-btns" id="modal-btns"></div></div></div>
+
+<script>
+var CAT = [{"id": "barraca-4-1", "item": "Barraca 4.1", "grupo": "Barraca & Dormir", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": "Bolsa da Barraca"}, {"id": "rafia-de-solo", "item": "Rafia de solo", "grupo": "Barraca & Dormir", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": "Bolsa da Rafia"}, {"id": "colchao-de-casal-inflavel", "item": "Colchão de casal inflável", "grupo": "Barraca & Dormir", "qtd": "1", "acond": "solto", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": "Caixa 60L"}, {"id": "travesseiro-inflavel", "item": "Travesseiro inflável", "grupo": "Barraca & Dormir", "qtd": "4", "acond": "caixa", "origem": "dedicado", "freq": "ocasional", "enxuta": false, "recip": "Caixa na Dayse"}, {"id": "feltro-para-colchao", "item": "Feltro para colchão", "grupo": "Barraca & Dormir", "qtd": "1", "acond": "solto", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": ""}, {"id": "saco-de-dormir", "item": "Saco de dormir", "grupo": "Barraca & Dormir", "qtd": "2", "acond": "solto", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": ""}, {"id": "barraca-pequena", "item": "Barraca pequena", "grupo": "Barraca & Dormir", "qtd": "1", "acond": "solto", "origem": "dedicado", "freq": "ocasional", "enxuta": true, "recip": ""}, {"id": "colchonetes-inflaveis", "item": "Colchonetes infláveis", "grupo": "Barraca & Dormir", "qtd": "2", "acond": "solto", "origem": "dedicado", "freq": "ocasional", "enxuta": true, "recip": ""}, {"id": "travesseiro-de-casa", "item": "Travesseiro de casa", "grupo": "Barraca & Dormir", "qtd": "2", "acond": "solto", "origem": "decasa", "freq": "padrao", "enxuta": true, "recip": ""}, {"id": "lencol", "item": "Lencol", "grupo": "Barraca & Dormir", "qtd": "2", "acond": "caixa", "origem": "decasa", "freq": "padrao", "enxuta": true, "recip": "Caixa 60L"}, {"id": "pufs", "item": "Pufs", "grupo": "Conforto & Decoração", "qtd": "2", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa 60L"}, {"id": "redes", "item": "Redes", "grupo": "Conforto & Decoração", "qtd": "2", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa 60L"}, {"id": "termometros", "item": "Termômetros", "grupo": "Conforto & Decoração", "qtd": "", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": "Caixa 60L"}, {"id": "almofada", "item": "Almofada", "grupo": "Conforto & Decoração", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa 60L"}, {"id": "ventilador-de-teto", "item": "Ventilador de Teto", "grupo": "Conforto & Decoração", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": "Caixa 60L"}, {"id": "toalha-de-mesa-quadriculada", "item": "Toalha de mesa quadriculada", "grupo": "Conforto & Decoração", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa Da Cozinha"}, {"id": "tapete-sala", "item": "Tapete sala", "grupo": "Conforto & Decoração", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "ocasional", "enxuta": false, "recip": "Caixa na Dayse"}, {"id": "cadeiras-desmontaveis", "item": "Cadeiras desmontáveis", "grupo": "Conforto & Decoração", "qtd": "2", "acond": "solto", "origem": "dedicado", "freq": "ocasional", "enxuta": true, "recip": ""}, {"id": "cadeiras-retrateis", "item": "Cadeiras retráteis", "grupo": "Conforto & Decoração", "qtd": "2", "acond": "solto", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": ""}, {"id": "ventilador-de-chao", "item": "Ventilador de Chão", "grupo": "Conforto & Decoração", "qtd": "1", "acond": "solto", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": ""}, {"id": "mini-churrasqueira", "item": "Mini churrasqueira", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "ocasional", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "churrasqueira-pequena", "item": "Churrasqueira pequena", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": "Caixa da Cozinha"}, {"id": "bolsa-de-agua-da-pia", "item": "Bolsa de água da pia", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "panelas-medias-pequenas-frigideira", "item": "Panelas (Medias / Pequenas / Frigideira)", "grupo": "Cozinha", "qtd": "2", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "tabua-de-corte", "item": "Tábua de corte", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "kit-de-facas-todas-juntas", "item": "Kit de facas (todas juntas)", "grupo": "Cozinha", "qtd": "2", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "concha-espatula-colher-de-pau", "item": "Concha / espátula / colher de pau", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "abridor-de-lata", "item": "Abridor de lata", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "ralador", "item": "Ralador", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "tigela-bowl", "item": "Tigela / bowl", "grupo": "Cozinha", "qtd": "4", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "pratos-talheres-copos-canecas", "item": "Pratos / talheres / copos / canecas", "grupo": "Cozinha", "qtd": "4", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "filtro-de-cafe-102", "item": "Filtro de café 102", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "potes-plasticos", "item": "Potes plásticos", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "saleiro", "item": "Saleiro", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "chimichurri", "item": "Chimichurri", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "azeite", "item": "Azeite", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "vinagre", "item": "Vinagre", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "oleo", "item": "Óleo", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "mini-fogareiro", "item": "Mini fogareiro", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "ocasional", "enxuta": true, "recip": "Caixa da Cozinha"}, {"id": "mini-panelas", "item": "Mini Panelas", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "ocasional", "enxuta": true, "recip": "Caixa da Cozinha"}, {"id": "mini-utensilios", "item": "Mini Utensílios", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "ocasional", "enxuta": true, "recip": "Caixa da Cozinha"}, {"id": "cartucho-de-gas", "item": "Cartucho de gás", "grupo": "Cozinha", "qtd": "4", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "isqueiro-fosforo", "item": "Isqueiro / fósforo", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "saca-rolhas", "item": "saca-rolhas", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "papel-aluminio-saco-de-congelar", "item": "Papel alumínio / saco de congelar", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "detergente-esponja", "item": "Detergente / Esponja", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "guardanapo-papel-toalha", "item": "guardanapo / papel toalha", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "saco-de-lixo", "item": "Saco de lixo", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "veja-alcool", "item": "Veja / alcool", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "miojo", "item": "Miojo", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "paprica-defumada", "item": "Páprica defumada", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "potes-pra-frios", "item": "Potes pra frios", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "triturador-de-alho", "item": "Triturador de alho", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "sal-de-parrilha", "item": "Sal de parrilha", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "sal-grosso", "item": "Sal grosso", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "sacolas-plasticas", "item": "Sacolas plásticas", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "balanca-de-cozinha", "item": "Balança de cozinha", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "pote-pra-alho-cebola", "item": "Pote pra alho / cebola", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "macarico", "item": "Maçarico", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "oregano", "item": "Orégano", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "lancheira", "item": "Lancheira", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "decasa", "freq": "padrao", "enxuta": true, "recip": "Sacola do Assaí"}, {"id": "sal", "item": "Sal", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Sacola do Assaí"}, {"id": "tesoura-de-cozinha", "item": "Tesoura de cozinha", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "decasa", "freq": "padrao", "enxuta": false, "recip": "Sacola do Assaí"}, {"id": "descascador", "item": "Descascador", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "decasa", "freq": "padrao", "enxuta": false, "recip": "Sacola do Assaí"}, {"id": "filtro-de-cafe-103-suporte", "item": "Filtro de café 103 + suporte", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "decasa", "freq": "padrao", "enxuta": false, "recip": "Sacola do Assaí"}, {"id": "garrafa-termica", "item": "Garrafa térmica", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "decasa", "freq": "padrao", "enxuta": false, "recip": "Sacola do Assaí"}, {"id": "pano-de-prato-pano-de-pia", "item": "Pano de prato / Pano de Pia", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Sacola do Assaí"}, {"id": "grill-para-pizza", "item": "Grill para Pizza", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "decasa", "freq": "padrao", "enxuta": false, "recip": "Sacola do Assaí"}, {"id": "chapa-de-carnes", "item": "Chapa de Carnes", "grupo": "Cozinha", "qtd": "1", "acond": "caixa", "origem": "decasa", "freq": "padrao", "enxuta": false, "recip": "Sacola do Assaí"}, {"id": "fogareiro-de-camping", "item": "Fogareiro de camping", "grupo": "Cozinha", "qtd": "2", "acond": "solto", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": ""}, {"id": "bacia-pra-louca", "item": "Bacia pra louça", "grupo": "Cozinha", "qtd": "1", "acond": "solto", "origem": "decasa", "freq": "padrao", "enxuta": false, "recip": ""}, {"id": "airfryer", "item": "Airfryer", "grupo": "Cozinha", "qtd": "1", "acond": "solto", "origem": "decasa", "freq": "padrao", "enxuta": false, "recip": ""}, {"id": "carvao", "item": "Carvão", "grupo": "Cozinha", "qtd": "1", "acond": "solto", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": ""}, {"id": "galao-de-agua", "item": "Galão de água", "grupo": "Cozinha", "qtd": "1", "acond": "solto", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": ""}, {"id": "filtros-de-linha", "item": "Filtros de linha", "grupo": "Elétrica & Iluminação", "qtd": "2", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": "Bolsa Trasparente"}, {"id": "extensao-15m-20a", "item": "Extensão 15m 20A", "grupo": "Elétrica & Iluminação", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": "Bolsa Trasparente"}, {"id": "interruptores", "item": "Interruptores", "grupo": "Elétrica & Iluminação", "qtd": "8", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": "Bolsa Trasparente"}, {"id": "lampadas-12w", "item": "Lâmpadas 12w", "grupo": "Elétrica & Iluminação", "qtd": "5", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": "Bolsa Trasparente"}, {"id": "lampadas-50w", "item": "Lâmpadas 50w", "grupo": "Elétrica & Iluminação", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Bolsa Trasparente"}, {"id": "mini-lanterna-chaveiro", "item": "Mini lanterna chaveiro", "grupo": "Elétrica & Iluminação", "qtd": "5", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": "Bolsa Trasparente"}, {"id": "quadro-de-energia", "item": "Quadro de energia", "grupo": "Elétrica & Iluminação", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": "Bolsa Trasparente"}, {"id": "extensao-10m-10a", "item": "Extensão 10m 10A", "grupo": "Elétrica & Iluminação", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "ocasional", "enxuta": false, "recip": "Bolsa Trasparente"}, {"id": "pilhas", "item": "Pilhas", "grupo": "Elétrica & Iluminação", "qtd": "4", "acond": "caixa", "origem": "consumivel", "freq": "padrao", "enxuta": false, "recip": "Bolsa Trasparente"}, {"id": "iclamper", "item": "iClamper", "grupo": "Elétrica & Iluminação", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": "Bolsa Trasparente"}, {"id": "extensao-20m-10a", "item": "Extensão 20m 10A", "grupo": "Elétrica & Iluminação", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Bolsa Trasparente"}, {"id": "chicote-eletrico-gazebo", "item": "Chicote elétrico gazebo", "grupo": "Elétrica & Iluminação", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Bolsa Trasparente"}, {"id": "transformador", "item": "Transformador", "grupo": "Elétrica & Iluminação", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa 60L"}, {"id": "caixinha-de-som", "item": "Caixinha de som", "grupo": "Eletrônicos", "qtd": "1", "acond": "caixa", "origem": "decasa", "freq": "padrao", "enxuta": false, "recip": "Case de Eletrônicos"}, {"id": "powerbank", "item": "Powerbank", "grupo": "Eletrônicos", "qtd": "1", "acond": "caixa", "origem": "decasa", "freq": "padrao", "enxuta": true, "recip": "Case de Eletrônicos"}, {"id": "carregador-iphone", "item": "Carregador Iphone", "grupo": "Eletrônicos", "qtd": "1", "acond": "caixa", "origem": "decasa", "freq": "padrao", "enxuta": true, "recip": "Case de Eletrônicos"}, {"id": "carregador-tipo-c", "item": "Carregador tipo C", "grupo": "Eletrônicos", "qtd": "1", "acond": "caixa", "origem": "decasa", "freq": "padrao", "enxuta": true, "recip": "Case de Eletrônicos"}, {"id": "projetor", "item": "Projetor", "grupo": "Eletrônicos", "qtd": "1", "acond": "solto", "origem": "decasa", "freq": "ocasional", "enxuta": false, "recip": ""}, {"id": "hoku", "item": "Hoku", "grupo": "Eletrônicos", "qtd": "", "acond": "solto", "origem": "decasa", "freq": "ocasional", "enxuta": false, "recip": ""}, {"id": "kit-2-postes-retrateis", "item": "Kit 2 postes retráteis", "grupo": "Estrutura", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Bolsa da Tarp"}, {"id": "tarp", "item": "Tarp", "grupo": "Estrutura", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Bolsa da Tarp"}, {"id": "cordeletes", "item": "Cordeletes", "grupo": "Estrutura", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Bolsa da Tarp"}, {"id": "elasticos", "item": "Elásticos", "grupo": "Estrutura", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Bolsa da Tarp"}, {"id": "kit-1-postes-retrateis", "item": "Kit 1 postes retráteis", "grupo": "Estrutura", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Bolsa da Tarp"}, {"id": "gazebo", "item": "Gazebo", "grupo": "Estrutura", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Bolsa do Gazebo"}, {"id": "cordao-varal-italiano", "item": "Cordão / Varal italiano", "grupo": "Estrutura", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "ocasional", "enxuta": false, "recip": "Caixa 60L"}, {"id": "varal-prendedor", "item": "Varal / prendedor", "grupo": "Estrutura", "qtd": "1", "acond": "caixa", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": "Caixa da Cozinha"}, {"id": "mini-mesa-desmontavel", "item": "Mini Mesa Desmontavel", "grupo": "Estrutura", "qtd": "1", "acond": "solto", "origem": "dedicado", "freq": "ocasional", "enxuta": false, "recip": ""}, {"id": "kit-3-postes-retrateis-bastao-pintura", "item": "Kit 3 postes retráteis (bastão pintura)", "grupo": "Estrutura", "qtd": "1", "acond": "solto", "origem": "dedicado", "freq": "ocasional", "enxuta": false, "recip": ""}, {"id": "mesa-120cm", "item": "Mesa 120cm", "grupo": "Estrutura", "qtd": "1", "acond": "solto", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": ""}, {"id": "mesa-180cm", "item": "Mesa 180cm", "grupo": "Estrutura", "qtd": "1", "acond": "solto", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": ""}, {"id": "armarinho", "item": "Armarinho", "grupo": "Estrutura", "qtd": "1", "acond": "solto", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": ""}, {"id": "geladeira", "item": "Geladeira", "grupo": "Estrutura", "qtd": "1", "acond": "solto", "origem": "dedicado", "freq": "padrao", "enxuta": false, "recip": ""}, {"id": "carrinho-de-mao", "item": "Carrinho de mão", "grupo": "Logística", "qtd": "3", "acond": "solto", "origem": "dedicado", "freq": "padrao", "enxuta": true, "recip": ""}];
+var ORDEM = ["Barraca & Dormir", "Conforto & Decoração", "Cozinha", "Elétrica & Iluminação", "Eletrônicos", "Estrutura", "Logística"];
+var ICON = {"Barraca & Dormir": "⛺", "Conforto & Decoração": "📦", "Cozinha": "🍳", "Elétrica & Iluminação": "📦", "Eletrônicos": "🔋", "Estrutura": "📦", "Logística": "🛒"};
+var KEY = "camping_v4";
+var TELAS = ["home","inbox","escolher","extras","conferir","separar","carro"];
+
+var S = { listas:[], inbox:[], historico:[], ativa:null, tela:"home", colaps:{}, filtroCasa:false, busca:"", vista:{escolher:"grupo",extras:"grupo",conferir:"grupo",separar:"grupo",carro:"caixa"} };
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ var s=localStorage.getItem(KEY); if(s){ var o=JSON.parse(s); Object.keys(o).forEach(function(k){ S[k]=o[k]; }); } }catch(e){} }
+/* ===================== NUVEM: planilha (CSV) + Apps Script ===================== */
+/* >>> PREENCHER NO DEPLOY (ver release/docs/DEPLOY.md) <<< */
+var CSV_URL_CATALOGO = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSj7h7Dv2ETNHw_QtHA18UjDrgSiWkJXs40_Jbf2c2HR5qmTIbQk7RqG1i2qKLLP_KI-BnI0YAIyQ8S/pub?gid=1136569281&single=true&output=csv";              // URL CSV publicada da aba "Catálogo"
+var APPS_SCRIPT_URL  = "https://script.google.com/macros/s/AKfycbz-_XI-6dnmA9GECHuMYpc_6dy5BEINboakCzwUYZBJeXVuG8fvYcaDlS8bUo-4SYLS/exec";              // URL do Web App (termina em /exec)
+var APPS_SCRIPT_TOKEN= "camp-x9k2-2026";// MESMO valor do TOKEN no apps-script.gs
+var CAT_CACHE_KEY = "camping_cat_v1";
+function cloudOn(){ return !!APPS_SCRIPT_URL; }
+
+/* ---- CSV ---- */
+function parseCSV(text){
+  var rows=[], i=0, f="", row=[], q=false, c;
+  text=String(text||"").replace(/\r\n/g,"\n").replace(/\r/g,"\n");
+  while(i<text.length){ c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else { if(c==='"')q=true; else if(c===','){row.push(f);f="";} else if(c==='\n'){row.push(f);rows.push(row);row=[];f="";} else f+=c; }
+    i++;
+  }
+  if(f!==""||row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+function slugify(s){ return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-+|-+$/g,"").toLowerCase()||"item"; }
+function normOrigem(v){ v=String(v||"").toLowerCase(); if(v.indexOf("consum")>=0)return"consumivel"; if(v.indexOf("casa")>=0)return"decasa"; return"dedicado"; }
+function mapCatalogo(rows){
+  if(!rows||!rows.length)return null;
+  var head=rows[0].map(function(h){return String(h||"").trim().toLowerCase();});
+  function col(){ for(var a=0;a<arguments.length;a++){var idx=head.indexOf(arguments[a]); if(idx>=0)return idx;} return -1; }
+  var ci={grupo:col("grupo (caixa)","grupo"),item:col("item"),qtd:col("qtd"),acond:col("acondicionamento"),origem:col("origem"),freq:col("frequência","frequencia"),enxuta:col("enxuta"),recip:col("recipiente")};
+  if(ci.item<0)return null;
+  function cell(row,idx){ return idx>=0&&idx<row.length ? String(row[idx]||"").trim() : ""; }
+  var out=[], seen={};
+  for(var r=1;r<rows.length;r++){ var row=rows[r]; var item=cell(row,ci.item); if(!item)continue;
+    var id=slugify(item); if(seen[id]!=null){seen[id]++;id=id+"-"+seen[id];}else seen[id]=0;
+    out.push({id:id,item:item,grupo:cell(row,ci.grupo)||"Outros",qtd:cell(row,ci.qtd),
+      acond:(cell(row,ci.acond)||"solto").toLowerCase(),origem:normOrigem(cell(row,ci.origem)),
+      freq:(cell(row,ci.freq).toLowerCase().indexOf("ocasional")>=0?"ocasional":"padrao"),
+      enxuta:(cell(row,ci.enxuta).toLowerCase()==="sim"),recip:cell(row,ci.recip)});
+  }
+  return out.length?out:null;
+}
+function aplicarCatalogo(novo){
+  if(!novo||!novo.length)return false;
+  CAT=novo; var ord=[]; novo.forEach(function(it){ if(ord.indexOf(it.grupo)<0)ord.push(it.grupo); }); ORDEM=ord; return true;
+}
+function catalogoDoCache(){ try{var s=localStorage.getItem(CAT_CACHE_KEY); if(s){var o=JSON.parse(s); if(o&&o.cat&&o.cat.length)return o.cat;}}catch(e){} return null; }
+function carregarCatalogo(){
+  if(!CSV_URL_CATALOGO)return Promise.resolve(false);
+  return fetch(CSV_URL_CATALOGO,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text();})
+    .then(function(t){ var c=mapCatalogo(parseCSV(t)); if(c){ aplicarCatalogo(c); try{localStorage.setItem(CAT_CACHE_KEY,JSON.stringify({ts:Date.now(),cat:c}));}catch(e){} return true; } return false; })
+    .catch(function(){ return false; });
+}
+
+/* ---- Apps Script ---- */
+function apiGet(action){ return fetch(APPS_SCRIPT_URL+"?action="+encodeURIComponent(action)+"&token="+encodeURIComponent(APPS_SCRIPT_TOKEN),{cache:"no-store",redirect:"follow"}).then(function(r){return r.json();}); }
+function apiPost(body){ body=body||{}; body.token=APPS_SCRIPT_TOKEN; return fetch(APPS_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),redirect:"follow"}).then(function(r){return r.json();}).catch(function(){return{error:"net"};}); }
+function estadoDaLista(l){ var c=JSON.parse(JSON.stringify(l)); delete c._bid; delete c.ts; return c; }
+function cloudPushLista(l){ if(!cloudOn()||!l)return; apiPost({action:"saveLista",lista:{id:l._bid||"",nome:l.nome||"",tipo:"camping",autor:"",estado:estadoDaLista(l)}}).then(function(res){ if(res&&res.id){ l._bid=res.id; var t=S.listas.filter(function(x){return x.id===l.id;})[0]; if(t)t._bid=res.id; save(); } }); }
+function cloudDeleteLista(l){ if(!cloudOn()||!l||!l._bid)return; apiPost({action:"deleteLista",id:l._bid}); }
+function cloudFinalizar(l){ if(!cloudOn()||!l||!l._bid)return; var esc=Object.keys(l.escolha||{}).filter(function(k){return l.escolha[k];}).length; var carro=Object.keys(l.carregado||{}).filter(function(k){return l.carregado[k];}).length; var falt=Object.keys(l.escolha||{}).filter(function(k){return l.escolha[k]&&!(l.separado||{})[k];}).length; apiPost({action:"finalizarLista",id:l._bid,dados:{autor:"",nome:l.nome||"",qtd_escolhidos:esc,qtd_no_carro:carro,qtd_faltando:falt,resumo:{}}}); }
+function cloudAddLembrado(it){ if(!cloudOn())return; apiPost({action:"addLembrado",item:{item:it.texto,categoria:"",adicionado_por:""}}).then(function(res){ if(res&&res.id){ it.id=res.id; save(); if(S.tela==="inbox")renderInbox(); } }); }
+function cloudRemoveLembrado(id){ if(!cloudOn())return; apiPost({action:"removeLembrados",ids:[id]}); }
+
+function bootCloud(){
+  var cached=catalogoDoCache(); if(cached)aplicarCatalogo(cached);
+  carregarCatalogo().then(function(){
+    if(!cloudOn()){ render(); return; }
+    apiGet("loadAll").then(function(d){
+      if(d&&!d.error){
+        if(d.lembrados)S.inbox=d.lembrados.map(function(x){return {id:x.id,texto:x.item};});
+        if(d.listas)S.listas=d.listas.filter(function(x){return x.estado;}).map(function(x){var e=x.estado; e._bid=x.id; return e;});
+        if(d.historico)S.historico=d.historico;
+        if(S.ativa){ var a=S.listas.filter(function(x){return x.id===S.ativa.id;})[0]; if(a&&a._bid)S.ativa._bid=a._bid; }
+        save();
+      }
+      render();
+    }).catch(function(){ render(); });
+  });
+}
+
+function esc(s){ return String(s==null?"":s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/'/g,'&#39;'); }
+function ico(g){ return ICON[g]||"📦"; }
+function A(){ return S.ativa; }
+function match(it){ return !S.busca || it.item.toLowerCase().indexOf(S.busca.toLowerCase())>=0; }
+
+function toast(m){ var t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(window._tt); window._tt=setTimeout(function(){ t.classList.remove("show"); },1600); }
+function modalOpcoes(titulo,texto,ops){
+  return new Promise(function(res){
+    document.getElementById("modal-t").textContent=titulo; document.getElementById("modal-p").textContent=texto;
+    document.getElementById("modal-in").style.display="none";
+    var b=document.getElementById("modal-btns"); b.innerHTML=""; var ov=document.getElementById("modal");
+    ops.forEach(function(o){ var bt=document.createElement("button"); if(o.cls)bt.className=o.cls; bt.textContent=o.lb; bt.onclick=function(){ ov.classList.remove("open"); res(o.val); }; b.appendChild(bt); });
+    ov.classList.add("open");
+  });
+}
+function confirmar(t,x,ok){ return modalOpcoes(t,x,[{lb:ok||"Continuar",cls:"m-primary",val:true},{lb:"Cancelar",val:false}]); }
+
+function cat(){ return (A()&&A().custom&&A().custom.length)?CAT.concat(A().custom):CAT; }
+function sel(){ return A()?cat().filter(function(it){ return A().escolha[it.id]; }):[]; }
+function porGrupo(lista){ var m={}; lista.forEach(function(it){ (m[it.grupo]=m[it.grupo]||[]).push(it); }); return m; }
+function gruposOrd(m){ var g=ORDEM.filter(function(x){return m[x];}); Object.keys(m).forEach(function(x){ if(g.indexOf(x)<0)g.push(x); }); return g; }
+function chaveAgrup(it,modo){ return (modo==="caixa") ? (it.acond==="caixa" ? (it.recip||("Caixa de "+it.grupo)) : "Avulsos") : it.grupo; }
+function agruparV(lista,modo){ var m={}; lista.forEach(function(it){ var k=chaveAgrup(it,modo); (m[k]=m[k]||[]).push(it); }); return m; }
+function ordemV(m,modo){ if(modo!=="caixa") return gruposOrd(m); var ks=Object.keys(m).filter(function(k){return k!=="Avulsos";}).sort(function(a,b){return a.localeCompare(b);}); if(m["Avulsos"])ks.push("Avulsos"); return ks; }
+function iconV(k,modo){ return (modo==="caixa") ? (k==="Avulsos"?"🎒":recipIcon(k)) : ico(k); }
+function vistaChips(tela){ var v=S.vista[tela]||"grupo"; return '<div class="vista-toggle"><button class="vt-btn'+(v==="grupo"?" on":"")+'" onclick="setVista(\''+tela+'\',\'grupo\')">Por grupo</button><button class="vt-btn'+(v==="caixa"?" on":"")+'" onclick="setVista(\''+tela+'\',\'caixa\')">Por caixa</button></div>'; }
+function setVista(tela,v){ if(!S.vista)S.vista={}; S.vista[tela]=v; save(); render(); }
+function vmodo(t){ return (S.vista&&S.vista[t])||(t==="carro"?"caixa":"grupo"); }
+function listaTela(t){ if(!A())return []; if(t==="escolher")return cat().filter(function(it){return it.freq!=="ocasional";}); if(t==="extras")return cat().filter(function(it){return it.freq==="ocasional";}); if(t==="conferir")return sel().filter(function(it){return it.origem==="consumivel";}); if(t==="separar")return sel(); return []; }
+function originTag(it){ if(it.origem==="decasa")return '<span class="tag tag-casa">🏠 de casa</span>'; if(it.origem==="consumivel")return '<span class="tag tag-cons">⚠️ confere</span>'; return ""; }
+function qtdTag(it){ return it.qtd && it.qtd!=="1" ? '<span class="tag tag-qtd">x'+esc(it.qtd)+'</span>' : ""; }
+
+function ir(t){ S.tela=t; if(A()){ A().tela=t; upsertLista(); } S.busca=""; TELAS.forEach(function(x){ var b=document.getElementById("busca-"+x); if(b)b.value=""; }); save(); render(); window.scrollTo(0,0); }
+function show(t){ TELAS.forEach(function(x){ var el=document.getElementById("tela-"+x); if(el)el.style.display=(x===t)?"block":"none"; }); }
+function voltarEtapa(){ var prev={extras:"escolher",conferir:"extras",separar:"conferir",carro:"separar"}[S.tela]; if(prev)ir(prev); else voltarHome(); }
+function onBusca(el){ S.busca=(el.value||"").trim(); render(); }
+function colKey(t,g){ return t+"::"+g; }
+function toggleCol(t,g){ var k=colKey(t,g); S.colaps[k]=!S.colaps[k]; save(); render(); }
+function toggleColRaw(k){ S.colaps[k]=!S.colaps[k]; save(); render(); }
+function colap(t,g){ return !!S.colaps[colKey(t,g)]; }
+function chavesTela(t){ var l=listaTela(t); if(l.length||t==="extras"||t==="conferir"||t==="separar"){ var modo=vmodo(t); var ks={}; l.forEach(function(it){ ks[chaveAgrup(it,modo)]=1; }); return Object.keys(ks); } return ORDEM.slice(); }
+function toggleColAll(t){
+  if(t==="carro"){ var gs={}; unidades(vmodo("carro")).forEach(function(u){ gs[u.grupo]=1; }); var ks=[]; Object.keys(gs).forEach(function(g){ ks.push(colKey("carro","p:"+g)); ks.push(colKey("carro","d:"+g)); }); var exp=ks.some(function(k){return !S.colaps[k];}); ks.forEach(function(k){ S.colaps[k]=exp; }); save(); render(); return; }
+  var keys=chavesTela(t); var algumExp=keys.some(function(g){ return !colap(t,g); }); keys.forEach(function(g){ S.colaps[colKey(t,g)]=algumExp; }); if(t==="escolher")S.colaps[colKey(t,"__ocas__")]=algumExp; save(); render();
+}
+function salvar(){ if(!A())return; upsertLista(); save(); toast("salva na home ✓"); }
+function upsertLista(){ if(!A())return; var i=-1; S.listas.forEach(function(l,ix){ if(l.id===A().id)i=ix; }); var snap=JSON.parse(JSON.stringify(A())); snap.ts=Date.now(); if(i>=0)S.listas[i]=snap; else S.listas.push(snap); cloudPushLista(A()); }
+function voltarHome(){
+  if(!A()){ ir("home"); return; }
+  modalOpcoes("Sair da lista?","Salvar as mudanças na home ou descartar?",[
+    {lb:"Salvar e sair",cls:"m-primary",val:"save"},{lb:"Descartar mudanças",val:"discard"},{lb:"Cancelar",val:"cancel"}
+  ]).then(function(v){
+    if(v==="save"){ upsertLista(); S.ativa=null; save(); ir("home"); toast("salva ✓"); }
+    else if(v==="discard"){ var aobj=A(); var aid=A().id; S.listas=S.listas.filter(function(x){return x.id!==aid;}); S.ativa=null; save(); ir("home"); cloudDeleteLista(aobj); }
+  });
+}
+
+/* ===== marcar/limpar a tela toda ===== */
+function toggleTodosTela(t){
+  if(t==="escolher"){ var its=cat().filter(function(it){return it.freq!=="ocasional";}); var all=its.every(function(it){return A().escolha[it.id];}); its.forEach(function(it){ A().escolha[it.id]=!all; }); }
+  else if(t==="extras"){ var o=CAT.filter(function(it){return it.freq==="ocasional";}); var all=o.length&&o.every(function(it){return A().escolha[it.id];}); o.forEach(function(it){ A().escolha[it.id]=!all; }); }
+  else if(t==="conferir"){ var c=sel().filter(function(it){return it.origem==="consumivel";}); var all=c.length&&c.every(function(it){return A().conferir[it.id];}); c.forEach(function(it){ if(all)delete A().conferir[it.id]; else A().conferir[it.id]=A().conferir[it.id]||"ok"; }); }
+  else if(t==="separar"){ var s=sel(); var all=s.length&&s.every(function(it){return A().separado[it.id];}); s.forEach(function(it){ if(all)delete A().separado[it.id]; else A().separado[it.id]=true; }); }
+  else if(t==="carro"){ var us=unidades(vmodo("carro")); var all=us.length&&us.every(unitDone); us.forEach(function(u){ u.ids.forEach(function(id){ if(all)delete A().carregado[id]; else A().carregado[id]=true; }); }); }
+  save(); render();
+}
+
+/* ===== HOME ===== */
+function novaLista(preset){
+  var e={}; CAT.forEach(function(it){ if(it.freq==="ocasional")e[it.id]=false; else if(preset==="enxuta")e[it.id]=!!it.enxuta; else e[it.id]=true; });
+  S.ativa={ id:"L"+Date.now(), nome:preset==="enxuta"?"Acampada enxuta":"Acampada completa", preset:preset, escolha:e, conferir:{}, separado:{}, carregado:{}, tela:"escolher" };
+  save(); ir("escolher");
+}
+function abrirLista(id){ var l=S.listas.find(function(x){return x.id===id;}); if(!l)return; S.ativa=JSON.parse(JSON.stringify(l)); save(); ir(A().tela||"escolher"); }
+function delLista(id){ confirmar("Apagar lista?","Remove essa lista salva da home.","Apagar").then(function(ok){ if(!ok)return; var alvo=S.listas.filter(function(x){return x.id===id;})[0]; S.listas=S.listas.filter(function(x){return x.id!==id;}); save(); render(); cloudDeleteLista(alvo); }); }
+function continuarAtiva(){ ir(A().tela||"escolher"); }
+function rotuloTela(t){ return {escolher:"Escolher",extras:"Às vezes",conferir:"Conferir",separar:"Separar",carro:"No carro"}[t]||"Escolher"; }
+function renderHome(){
+  var html="";
+  if(A()){ html+='<div class="continuar" onclick="continuarAtiva()"><span class="ic">▶</span><div><b>Continuar — '+esc(A().nome)+'</b><span>'+esc(rotuloTela(A().tela))+' · '+sel().length+' itens</span></div></div>'; }
+  html+='<div class="home-h2">➕ Nova viagem</div>';
+  html+='<div class="preset" onclick="novaLista(\'completa\')"><span class="ic">🏕️</span><div class="lb"><b>Acampada completa</b><span>todo o catálogo pré-marcado</span></div></div>';
+  html+='<div class="preset" onclick="novaLista(\'enxuta\')"><span class="ic">🎒</span><div class="lb"><b>Acampada enxuta</b><span>só o essencial ('+CAT.filter(function(it){return it.enxuta;}).length+' itens)</span></div></div>';
+  html+='<div class="home-h2">📥 Inbox <span class="cat-count">'+S.inbox.length+'</span></div>';
+  html+='<div class="card" onclick="ir(\'inbox\')" style="cursor:pointer"><div class="c-meta" style="margin:0">'+(S.inbox.length?(S.inbox.length+' itens pra comprar/adicionar →'):'vazio — anote o que comprar pra próxima →')+'</div></div>';
+  var outras=S.listas.filter(function(l){ return !A()||l.id!==A().id; });
+  html+='<div class="home-h2">📋 Listas salvas <span class="cat-count">'+outras.length+'</span></div>';
+  if(!outras.length){ html+='<div class="empty" style="padding:20px;">Nenhuma lista salva ainda.</div>'; }
+  else { outras.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0);}).forEach(function(l){
+    var n=Object.keys(l.escolha).filter(function(k){return l.escolha[k];}).length;
+    html+='<div class="card"><div class="c-top"><span class="c-tag">'+esc(l.preset||"lista")+'</span><span class="c-nome">'+esc(l.nome)+'</span></div>'
+      +'<div class="c-meta">'+n+' itens · '+esc(rotuloTela(l.tela))+'</div>'
+      +'<div class="c-btns"><button class="c-btn c-abrir" onclick="abrirLista(\''+l.id+'\')">abrir</button><button class="c-btn c-del" onclick="delLista(\''+l.id+'\')">🗑</button></div></div>';
+  }); }
+  document.getElementById("c-home").innerHTML=html;
+}
+
+/* ===== INBOX ===== */
+function addInbox(){ var inp=document.getElementById("inbox-in"); var v=(inp.value||"").trim(); if(!v)return; var it={id:"x"+Date.now(),texto:v}; S.inbox.push(it); inp.value=""; save(); renderInbox(); cloudAddLembrado(it); }
+function delInbox(id){ S.inbox=S.inbox.filter(function(x){return x.id!==id;}); save(); renderInbox(); cloudRemoveLembrado(id); }
+function renderInbox(){
+  var c=document.getElementById("c-inbox");
+  if(!S.inbox.length){ c.innerHTML='<div class="empty">Vazio.<br>Anote o que comprar ou adicionar nas próximas acampadas.</div>'; return; }
+  c.innerHTML=S.inbox.map(function(it){ return '<div class="item"><div class="item-name"><span>'+esc(it.texto)+'</span></div><div class="item-remove" onclick="delInbox(\''+it.id+'\')">✕</div></div>'; }).join("");
+}
+
+/* ===== ESCOLHER (sempre vão + às vezes no fim) ===== */
+function itemEscolha(it,showGrupo){
+  var on=A().escolha[it.id];
+  return '<div class="item esc-item '+(on?'on':'off')+'" onclick="toggleEscolha(\''+it.id+'\')"><div class="item-check">'+(on?'✓':'')+'</div><div class="item-name"><span>'+esc(it.item)+'</span><span class="item-tags">'+qtdTag(it)+originTag(it)+(showGrupo?'<span class="tag tag-caixa">'+ico(it.grupo)+' '+esc(it.grupo)+'</span>':'')+'</span></div></div>';
+}
+function renderEscolher(){
+  if(!A()){ ir("home"); return; }
+  var titEl=document.querySelector("#tela-escolher .header-title"); if(titEl)titEl.textContent=A().nome;
+  var modo=(S.vista&&S.vista.escolher)||"grupo";
+  var padrao=cat().filter(function(it){return it.freq!=="ocasional"&&match(it);}), m=agruparV(padrao,modo), body="";
+  ordemV(m,modo).forEach(function(g){
+    var itens=m[g], on=itens.filter(function(it){return A().escolha[it.id];}).length, c=colap("escolher",g), todos=(on===itens.length);
+    body+='<div class="cat-block"><div class="cat-label">'
+      +'<span class="cat-titulo" onclick="toggleCol(\'escolher\',\''+esc(g)+'\')"><span class="cat-chevron'+(c?' collapsed':'')+'">▼</span> '+iconV(g,modo)+' '+esc(g)+' <span class="cat-count">'+on+'/'+itens.length+'</span></span>'
+      +'<span class="cat-acoes"><button class="cat-mini" onclick="marcarGrupo(\''+esc(g)+'\')">'+(todos?'✗ nenhum':'✓ todos')+'</button></span></div>';
+    if(!c) itens.forEach(function(it){ body+=itemEscolha(it); });
+    body+='</div>';
+  });
+  var existe=!S.busca||cat().some(function(it){return it.item.toLowerCase()===S.busca.toLowerCase();});
+  var addBtn=document.getElementById("add-escolher"); if(addBtn)addBtn.classList.toggle("show", !!S.busca && !existe);
+  if(!body)body='<div class="empty">'+(S.busca?('Nada encontrado. Toque no <b>+</b> pra adicionar "'+esc(S.busca)+'".'):'Vazio.')+'</div>';
+  document.getElementById("c-escolher").innerHTML=vistaChips("escolher")+body;
+  var tot=cat().filter(function(it){return it.freq!=="ocasional";});
+  document.getElementById("i-escolher").textContent=tot.filter(function(it){return A().escolha[it.id];}).length+" / "+tot.length+" itens";
+}
+function addCustomItem(){
+  var nome=(S.busca||"").trim(); if(!nome||!A())return;
+  if(!A().custom)A().custom=[];
+  var id="c"+Date.now();
+  A().custom.push({id:id,item:nome,grupo:"Outros",qtd:"",acond:"solto",origem:"dedicado",freq:"padrao",enxuta:false,recip:""});
+  A().escolha[id]=true; S.busca=""; var b=document.getElementById("busca-escolher"); if(b)b.value="";
+  var ab=document.getElementById("add-escolher"); if(ab)ab.classList.remove("show");
+  save(); renderEscolher(); toast("\""+nome+"\" adicionado em Outros");
+}
+function toggleEscolha(id){ A().escolha[id]=!A().escolha[id]; save(); if(S.tela==="extras")renderExtras(); else renderEscolher(); }
+function marcarGrupo(key){ var modo=(S.vista&&S.vista.escolher)||"grupo"; var items=cat().filter(function(it){return it.freq!=="ocasional"&&chaveAgrup(it,modo)===key;}); var all=items.length&&items.every(function(it){return A().escolha[it.id];}); items.forEach(function(it){ A().escolha[it.id]=!all; }); save(); renderEscolher(); }
+
+/* ===== EXTRAS (Levo às vezes — tela própria após a lista) ===== */
+function renderExtras(){
+  if(!A()){ ir("home"); return; }
+  var modo=vmodo("extras");
+  var ocas=cat().filter(function(it){return it.freq==="ocasional"&&match(it);});
+  var html=vistaChips("extras")+'<div class="aviso">Itens que nem sempre vão. Marque os que quer levar <b>hoje</b> — ou siga sem marcar.</div>';
+  if(!ocas.length){ document.getElementById("c-extras").innerHTML=html+'<div class="empty">'+(S.busca?'Nada encontrado.':'Nenhum item ocasional no catálogo.')+'</div>'; document.getElementById("i-extras").textContent=""; return; }
+  var m=agruparV(ocas,modo);
+  ordemV(m,modo).forEach(function(g){
+    var itens=m[g], on=itens.filter(function(it){return A().escolha[it.id];}).length, c=colap("extras",g), todos=(on===itens.length);
+    html+='<div class="cat-block"><div class="cat-label">'
+      +'<span class="cat-titulo" onclick="toggleCol(\'extras\',\''+esc(g)+'\')"><span class="cat-chevron'+(c?' collapsed':'')+'">▼</span> '+iconV(g,modo)+' '+esc(g)+' <span class="cat-count">'+on+'/'+itens.length+'</span></span>'
+      +'<span class="cat-acoes"><button class="cat-mini" onclick="marcarExtrasGrupo(\''+esc(g)+'\')">'+(todos?'✗ nenhum':'✓ todos')+'</button></span></div>';
+    if(!c) itens.forEach(function(it){ html+=itemEscolha(it,true); });
+    html+='</div>';
+  });
+  document.getElementById("c-extras").innerHTML=html;
+  var tot=cat().filter(function(it){return it.freq==="ocasional";});
+  document.getElementById("i-extras").textContent=tot.filter(function(it){return A().escolha[it.id];}).length+" / "+tot.length+" extras";
+}
+function marcarExtrasGrupo(key){ var modo=vmodo("extras"); var items=cat().filter(function(it){return it.freq==="ocasional"&&chaveAgrup(it,modo)===key;}); var all=items.length&&items.every(function(it){return A().escolha[it.id];}); items.forEach(function(it){ A().escolha[it.id]=!all; }); save(); renderExtras(); }
+
+/* ===== CONFERIR (clique único move pra conferido) ===== */
+function renderConferir(){
+  if(!A()){ ir("home"); return; }
+  var lista=sel().filter(function(it){return it.origem==="consumivel"&&match(it);});
+  var cont=document.getElementById("c-conferir");
+  if(!lista.length){ cont.innerHTML='<div class="empty">'+(S.busca?'Nada encontrado.':'Nenhum consumível selecionado.<br>Pode seguir pro Separar.')+'</div>'; setProg("conferir",0,0); return; }
+  var pend=lista.filter(function(it){return !A().conferir[it.id];});
+  var feitos=lista.filter(function(it){return A().conferir[it.id];});
+  var modo=vmodo("conferir");
+  var html=vistaChips("conferir")+'<div class="aviso">Toque pra dar como <b>conferido</b>. Lá embaixo, toque na etiqueta pra alternar <b>ok</b> ⇄ <b>repor</b> (comprar).</div>';
+  if(!pend.length) html+='<div class="empty" style="padding:18px;">Tudo conferido ✓</div>';
+  var m=agruparV(pend,modo);
+  ordemV(m,modo).forEach(function(g){
+    var c=colap("conferir",g);
+    html+='<div class="cat-block"><div class="cat-label">'
+      +'<span class="cat-titulo" onclick="toggleCol(\'conferir\',\''+esc(g)+'\')"><span class="cat-chevron'+(c?' collapsed':'')+'">▼</span> '+iconV(g,modo)+' '+esc(g)+' <span class="cat-count">'+m[g].length+'</span></span>'
+      +'<span class="cat-acoes"><button class="cat-mini" onclick="marcarConfCat(\''+esc(g)+'\')">✓ todos ok</button></span></div>';
+    if(!c) m[g].forEach(function(it){ html+='<div class="item" onclick="setConferir(\''+it.id+'\',\'ok\')"><div class="item-check"></div><div class="item-name"><span>'+esc(it.item)+'</span><span class="item-tags">'+qtdTag(it)+'</span></div></div>'; });
+    html+='</div>';
+  });
+  if(feitos.length){
+    html+='<div class="sec-feitos"><div class="cat-label"><span class="cat-titulo">✓ Conferidos ('+feitos.length+')</span><span class="cat-acoes"><button class="cat-mini" onclick="limparConferidos()">↩ limpar tudo</button></span></div>';
+    var mf=agruparV(feitos,modo);
+    ordemV(mf,modo).forEach(function(g){
+      var cf=colap("conffeito",g);
+      html+='<div class="cat-block"><div class="cat-label" style="border:none;margin-bottom:4px;padding-bottom:2px;"><span class="cat-titulo" onclick="toggleCol(\'conffeito\',\''+esc(g)+'\')"><span class="cat-chevron'+(cf?' collapsed':'')+'">▼</span> '+iconV(g,modo)+' '+esc(g)+' <span class="cat-count">'+mf[g].length+'</span></span><span class="cat-acoes"><button class="cat-mini" onclick="desfazerConfCat(\''+esc(g)+'\')">↩ tirar</button></span></div>';
+      if(!cf) mf[g].forEach(function(it){ var st=A().conferir[it.id], lb=st==="ok"?"ok ✓":"repor 🛒"; html+='<div class="item feito done-row" onclick="setConferir(\''+it.id+'\',null)"><div class="item-check">✓</div><div class="item-name"><span>'+esc(it.item)+'</span></div><div class="status-pill '+(st==="ok"?"status-ok":"status-repor")+'" onclick="event.stopPropagation();toggleRepor(\''+it.id+'\')">'+lb+'</div></div>'; });
+      html+='</div>';
+    });
+    html+='</div>';
+  }
+  var repor=lista.filter(function(it){return A().conferir[it.id]==="repor";});
+  if(repor.length){ html+='<div class="compras"><h3>🛒 comprar antes de ir</h3><ul>'+repor.map(function(it){return '<li>'+esc(it.item)+'</li>';}).join("")+'</ul></div>'; }
+  cont.innerHTML=html;
+  var tf=sel().filter(function(it){return it.origem==="consumivel";});
+  setProg("conferir", tf.filter(function(it){return A().conferir[it.id];}).length, tf.length);
+}
+function setConferir(id,v){ if(v)A().conferir[id]=v; else delete A().conferir[id]; save(); renderConferir(); }
+function toggleRepor(id){ A().conferir[id]=(A().conferir[id]==="ok")?"repor":"ok"; save(); renderConferir(); }
+function marcarConfCat(key){ var modo=vmodo("conferir"); sel().filter(function(it){return it.origem==="consumivel"&&chaveAgrup(it,modo)===key&&!A().conferir[it.id];}).forEach(function(it){ A().conferir[it.id]="ok"; }); save(); renderConferir(); }
+function limparConferidos(){ sel().filter(function(it){return it.origem==="consumivel";}).forEach(function(it){ delete A().conferir[it.id]; }); save(); renderConferir(); }
+function desfazerConfCat(key){ var modo=vmodo("conferir"); sel().filter(function(it){return it.origem==="consumivel"&&chaveAgrup(it,modo)===key;}).forEach(function(it){ delete A().conferir[it.id]; }); save(); renderConferir(); }
+
+/* ===== SEPARAR ===== */
+function renderSeparar(){
+  if(!A()){ ir("home"); return; }
+  var lista=sel().filter(function(it){return match(it);});
+  if(S.filtroCasa) lista=lista.filter(function(it){return it.origem==="decasa";});
+  var cont=document.getElementById("c-separar");
+  var modo=vmodo("separar");
+  var pend=lista.filter(function(it){return !A().separado[it.id];});
+  var feitos=lista.filter(function(it){return A().separado[it.id];});
+  var html=vistaChips("separar")+'<div class="search-wrap" style="padding:0 0 12px;"><div class="filtro-chip'+(S.filtroCasa?' on':'')+'" onclick="toggleFiltroCasa()">🏠 só de casa</div>'+(S.filtroCasa?'<div class="filtro-chip" onclick="separarTodosCasa()">✓ separar todos</div>':'')+'</div>';
+  if(!lista.length){ cont.innerHTML=html+'<div class="empty">'+(S.busca?'Nada encontrado.':'Nada pra separar aqui.')+'</div>'; setProg("separar",0,0); return; }
+  if(!pend.length) html+='<div class="empty" style="padding:18px;">Tudo separado ✓</div>';
+  var m=agruparV(pend,modo);
+  ordemV(m,modo).forEach(function(g){
+    var c=colap("separar",g);
+    html+='<div class="cat-block"><div class="cat-label">'
+      +'<span class="cat-titulo" onclick="toggleCol(\'separar\',\''+esc(g)+'\')"><span class="cat-chevron'+(c?' collapsed':'')+'">▼</span> '+iconV(g,modo)+' '+esc(g)+' <span class="cat-count">'+m[g].length+'</span></span>'
+      +'<span class="cat-acoes"><button class="cat-mini" onclick="marcarSepCat(\''+esc(g)+'\')">✓ todos</button></span></div>';
+    if(!c) m[g].forEach(function(it){ html+='<div class="item" onclick="toggleSep(\''+it.id+'\')"><div class="item-check"></div><div class="item-name"><span>'+esc(it.item)+'</span><span class="item-tags">'+qtdTag(it)+originTag(it)+'</span></div></div>'; });
+    html+='</div>';
+  });
+  if(feitos.length){
+    html+='<div class="sec-feitos"><div class="cat-label"><span class="cat-titulo">✓ Já separados ('+feitos.length+')</span><span class="cat-acoes"><button class="cat-mini" onclick="limparSeparados()">↩ limpar tudo</button></span></div>';
+    var mf=agruparV(feitos,modo);
+    ordemV(mf,modo).forEach(function(g){
+      var cf=colap("sepfeito",g);
+      html+='<div class="cat-block"><div class="cat-label" style="border:none;margin-bottom:4px;padding-bottom:2px;"><span class="cat-titulo" onclick="toggleCol(\'sepfeito\',\''+esc(g)+'\')"><span class="cat-chevron'+(cf?' collapsed':'')+'">▼</span> '+iconV(g,modo)+' '+esc(g)+' <span class="cat-count">'+mf[g].length+'</span></span><span class="cat-acoes"><button class="cat-mini" onclick="desfazerSepCat(\''+esc(g)+'\')">↩ tirar</button></span></div>';
+      if(!cf) mf[g].forEach(function(it){ html+='<div class="item feito done-row" onclick="toggleSep(\''+it.id+'\')"><div class="item-check">✓</div><div class="item-name"><span>'+esc(it.item)+'</span><span class="item-tags">'+originTag(it)+'</span></div></div>'; });
+      html+='</div>';
+    });
+    html+='</div>';
+  }
+  cont.innerHTML=html;
+  var base=sel();
+  setProg("separar", base.filter(function(it){return A().separado[it.id];}).length, base.length);
+}
+function toggleSep(id){ if(A().separado[id])delete A().separado[id]; else A().separado[id]=true; save(); renderSeparar(); }
+function marcarSepCat(key){ var modo=vmodo("separar"); sel().filter(function(it){return chaveAgrup(it,modo)===key;}).forEach(function(it){ A().separado[it.id]=true; }); save(); renderSeparar(); }
+function limparSeparados(){ sel().forEach(function(it){ delete A().separado[it.id]; }); save(); renderSeparar(); }
+function desfazerSepCat(key){ var modo=vmodo("separar"); sel().filter(function(it){return chaveAgrup(it,modo)===key;}).forEach(function(it){ delete A().separado[it.id]; }); save(); renderSeparar(); }
+function separarTodosCasa(){ sel().filter(function(it){return it.origem==="decasa";}).forEach(function(it){ A().separado[it.id]=true; }); save(); renderSeparar(); }
+function toggleFiltroCasa(){ S.filtroCasa=!S.filtroCasa; save(); renderSeparar(); }
+function irCarroComCheck(){ var falt=sel().filter(function(it){return !pronto(it);}).length; if(falt>0){ confirmar("Ir pro carro assim?","Faltam "+falt+" itens sem marcar. Só o que está pego/separado/conferido vai aparecer na lista do carro.","Ir mesmo assim").then(function(ok){ if(ok)ir("carro"); }); } else ir("carro"); }
+
+/* ===== CARRO (unidades por recipiente, clique único) ===== */
+function pronto(it){ return !!A().separado[it.id]; }
+function recipIcon(n){ n=(n||"").toLowerCase(); if(n.indexOf("bolsa")>=0)return "👜"; if(n.indexOf("sacola")>=0)return "🛍️"; if(n.indexOf("mala")>=0||n.indexOf("mochila")>=0)return "🎒"; if(n.indexOf("caixa")>=0)return "📦"; return "📦"; }
+function unidades(modo){
+  modo=modo||vmodo("carro");
+  var indo=sel().filter(pronto), us=[];
+  if(modo==="grupo"){
+    indo.forEach(function(it){ us.push({key:"u:"+it.id, ids:[it.id], ic:ico(it.grupo), nome:it.item, grupo:it.grupo, sub:(it.acond==="caixa"?(it.recip||"na caixa"):"solto")}); });
+  } else {
+    var conts={};
+    indo.forEach(function(it){
+      if(it.acond==="caixa"){ var k=it.recip||("Caixa de "+it.grupo); (conts[k]=conts[k]||{nome:k,grupo:it.grupo,ids:[]}); conts[k].ids.push(it.id); }
+      else us.push({key:"s:"+it.id, ids:[it.id], ic:ico(it.grupo), nome:it.item, grupo:it.grupo, sub:it.grupo+" · solto"});
+    });
+    Object.keys(conts).forEach(function(k){ var c=conts[k]; us.push({key:"c:"+k, ids:c.ids, ic:recipIcon(k), nome:c.nome, grupo:c.grupo, sub:c.ids.length+" itens"}); });
+  }
+  us.sort(function(a,b){ var ia=ORDEM.indexOf(a.grupo),ib=ORDEM.indexOf(b.grupo); if(ia<0)ia=99; if(ib<0)ib=99; if(ia!==ib)return ia-ib; return a.key.indexOf("c:")===0?-1:1; });
+  return us;
+}
+function unitDone(u){ return u.ids.length>0 && u.ids.every(function(id){ return A().carregado[id]; }); }
+function unitHtml(u,done){
+  return '<div class="unit '+(done?'feito':'')+'" onclick="toggleCarro(\''+esc(u.key)+'\')"><div class="unit-ic">'+u.ic+'</div><div style="flex:1"><div class="unit-name">'+esc(u.nome)+'</div><div class="unit-sub">'+esc(u.sub)+'</div></div>'+(done?'<div class="unit-done">✓</div>':'')+'</div>';
+}
+function renderUnits(units,done,kpref){
+  var m={}; units.forEach(function(u){ (m[u.grupo]=m[u.grupo]||[]).push(u); });
+  var html=""; gruposOrd(m).forEach(function(g){
+    var ck=colKey("carro",(kpref||"")+g), c=!!S.colaps[ck];
+    html+='<div class="cat-block" style="margin-bottom:8px;"><div class="cat-label" style="border:none;margin-bottom:4px;padding-bottom:2px;"><span class="cat-titulo" onclick="toggleColRaw(\''+esc(ck)+'\')"><span class="cat-chevron'+(c?' collapsed':'')+'">▼</span> '+ico(g)+' '+esc(g)+' <span class="cat-count">'+m[g].length+'</span></span><span class="cat-acoes"><button class="cat-mini" onclick="carregarCat(\''+esc(g)+'\','+(done?'false':'true')+')">'+(done?'↩ tirar':'✓ todos')+'</button></span></div>';
+    if(!c) html+=m[g].map(function(u){return unitHtml(u,done);}).join("");
+    html+='</div>';
+  });
+  return html;
+}
+function renderCarro(){
+  if(!A()){ ir("home"); return; }
+  var modo=vmodo("carro");
+  var us=unidades(modo).filter(function(u){ return !S.busca || u.nome.toLowerCase().indexOf(S.busca.toLowerCase())>=0; });
+  var cont=document.getElementById("c-carro");
+  if(!us.length){ cont.innerHTML=vistaChips("carro")+'<div class="empty">'+(S.busca?'Nada encontrado.':'Nada pronto ainda.<br>Volte e separe/confira os itens.')+'</div>'; setProg("carro",0,0); return; }
+  var pend=us.filter(function(u){return !unitDone(u);});
+  var done=us.filter(function(u){return unitDone(u);});
+  var html=vistaChips("carro");
+  if(pend.length){ html+='<div class="cat-block"><div class="cat-label"><span class="cat-titulo">📦 Pra carregar <span class="cat-count">'+pend.length+'</span></span><span class="cat-acoes"><button class="cat-mini" onclick="toggleTodosTela(\'carro\')">✓ todos</button></span></div>'+renderUnits(pend,false,"p:")+'</div>'; }
+  else html+='<div class="empty" style="padding:18px;">Tudo no carro ✓</div>';
+  if(done.length){ html+='<div class="sec-feitos"><div class="cat-label"><span class="cat-titulo">✓ No carro ('+done.length+')</span><span class="cat-acoes"><button class="cat-mini" onclick="limparCarro()">↩ limpar</button></span></div>'+renderUnits(done,true,"d:")+'</div>'; }
+  cont.innerHTML=html;
+  var uf=unidades(modo);
+  setProg("carro", uf.filter(unitDone).length, uf.length);
+}
+function toggleCarro(k){ var u=unidades(vmodo("carro")).filter(function(x){return x.key===k;})[0]; if(!u)return; var d=unitDone(u); u.ids.forEach(function(id){ if(d)delete A().carregado[id]; else A().carregado[id]=true; }); save(); renderCarro(); }
+function carregarCat(g,val){ unidades(vmodo("carro")).filter(function(u){return u.grupo===g;}).forEach(function(u){ u.ids.forEach(function(id){ if(val)A().carregado[id]=true; else delete A().carregado[id]; }); }); save(); renderCarro(); }
+function limparCarro(){ A().carregado={}; save(); renderCarro(); }
+
+function setProg(t,f,tot){ var pct=tot?Math.round(f/tot*100):0; var fe=document.getElementById("f-"+t); if(fe)fe.style.width=pct+"%"; var pe=document.getElementById("p-"+t); if(pe)pe.textContent=f+" / "+tot; var el=document.getElementById("i-"+t); if(el)el.textContent=f+" / "+tot+" itens"+((tot&&f>=tot)?" ✓":""); }
+function finalizar(){ confirmar("Finalizar viagem?","Salva a lista na home.","Finalizar").then(function(ok){ if(!ok)return; var a=A(); upsertLista(); cloudFinalizar(a); S.ativa=null; save(); ir("home"); toast("viagem salva 🏕️"); }); }
+function resetar(){ confirmar("Recomeçar esta lista?","Volta a seleção ao padrão do preset e limpa marcações.","Recomeçar").then(function(ok){ if(!ok||!A())return; novaLista(A().preset||"completa"); }); }
+
+function render(){
+  show(S.tela);
+  if(S.tela==="home")renderHome();
+  else if(S.tela==="inbox")renderInbox();
+  else if(S.tela==="escolher")renderEscolher();
+  else if(S.tela==="extras")renderExtras();
+  else if(S.tela==="conferir")renderConferir();
+  else if(S.tela==="separar")renderSeparar();
+  else if(S.tela==="carro")renderCarro();
+}
+
+load(); if(TELAS.indexOf(S.tela)<0)S.tela="home"; if((S.tela!=="home"&&S.tela!=="inbox")&&!S.ativa)S.tela="home"; S.busca=""; S.vista=S.vista||{}; ["escolher","extras","conferir","separar"].forEach(function(t){ if(!S.vista[t])S.vista[t]="grupo"; }); if(!S.vista.carro)S.vista.carro="caixa"; save(); render(); bootCloud();
+</script>
+</body>
+</html>
