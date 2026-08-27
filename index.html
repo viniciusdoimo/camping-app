@@ -227,7 +227,7 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} 
 function load(){ try{ var s=localStorage.getItem(KEY); if(s){ var o=JSON.parse(s); Object.keys(o).forEach(function(k){ S[k]=o[k]; }); } }catch(e){} }
 /* ===================== NUVEM: planilha (CSV) + Apps Script ===================== */
 /* >>> PREENCHER NO DEPLOY (ver release/docs/DEPLOY.md) <<< */
-var CSV_URL_CATALOGO = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSj7h7Dv2ETNHw_QtHA18UjDrgSiWkJXs40_Jbf2c2HR5qmTIbQk7RqG1i2qKLLP_KI-BnI0YAIyQ8S/pub?gid=1136569281&single=true&output=csv";              // URL CSV publicada da aba "Catálogo"
+var CSV_URL_CATALOGO = "https://docs.google.com/spreadsheets/d/1OyKMb8uSyLYGhEDPnTlr21IZwcQg2ssxFKZH2Er0HF8/export?format=csv&gid=569110853";              // URL CSV pública da aba "Catálogo"
 var APPS_SCRIPT_URL  = "https://script.google.com/macros/s/AKfycbz-_XI-6dnmA9GECHuMYpc_6dy5BEINboakCzwUYZBJeXVuG8fvYcaDlS8bUo-4SYLS/exec";              // URL do Web App (termina em /exec)
 var APPS_SCRIPT_TOKEN= "camp-x9k2-2026";// MESMO valor do TOKEN no apps-script.gs
 var CAT_CACHE_KEY = "camping_cat_v1";
